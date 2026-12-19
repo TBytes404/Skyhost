@@ -1,1 +1,91 @@
-{"firestore":{"rules":"firestore.rules","indexes":"firestore.indexes.json"},"functions":[{"source":"functions","codebase":"default","ignore":["node_modules",".git","firebase-debug.log","firebase-hadolint.log","firebase-key-dump.txt"]}],"flutter":{"platforms":{"android":{"default":{"projectId":"homestay-manager-53f3d","appId":"1:727985521178:android:b59babb34d9916577307a3","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"homestay-manager-53f3d","configurations":{"android":"1:727985521178:android:b59babb34d9916577307a3","ios":"1:727985521178:ios:a5d479c0dc9a68357307a3","web":"1:727985521178:web:cd937a2c411d76987307a3"}}},"ios":{"default":{"projectId":"homestay-manager-53f3d","appId":"1:727985521178:ios:a5d479c0dc9a68357307a3","uploadDebugSymbols":false,"fileOutput":"ios/Runner/GoogleService-Info.plist"}}}}}
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-hadolint.log",
+        "firebase-key-dump.txt"
+      ]
+    }
+  ],
+  "hosting": {
+    "public": "build/web",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ],
+    "headers": [
+      {
+        "source": "/firebase-messaging-sw.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/index.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ]
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "homestay-manager-53f3d",
+          "appId": "1:727985521178:android:b59babb34d9916577307a3",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "homestay-manager-53f3d",
+          "configurations": {
+            "android": "1:727985521178:android:b59babb34d9916577307a3",
+            "ios": "1:727985521178:ios:a5d479c0dc9a68357307a3",
+            "web": "1:727985521178:web:cd937a2c411d76987307a3"
+          }
+        }
+      },
+      "ios": {
+        "default": {
+          "projectId": "homestay-manager-53f3d",
+          "appId": "1:727985521178:ios:a5d479c0dc9a68357307a3",
+          "uploadDebugSymbols": false,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      }
+    }
+  }
+}
