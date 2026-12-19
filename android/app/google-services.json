@@ -1,13 +1,32 @@
 {
   "project_info": {
-    "project_number": "467939889549",
-    "project_id": "skyhost-app",
-    "storage_bucket": "skyhost-app.firebasestorage.app"
+    "project_number": "727985521178",
+    "project_id": "homestay-manager-53f3d",
+    "storage_bucket": "homestay-manager-53f3d.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:467939889549:android:4417a6649269f341502dc4",
+        "mobilesdk_app_id": "1:727985521178:android:ddafd5a1d69a21027307a3",
+        "android_client_info": {
+          "package_name": "com.example.homestay_manager"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA2GHyx3WMtWW2Uaqlpx9Wce9UMx5RZi4U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:727985521178:android:b59babb34d9916577307a3",
         "android_client_info": {
           "package_name": "com.skyhost.app"
         }
@@ -15,7 +34,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBCKNZs4Zcg2C8I7qHyihNl2fel-nNNbwI"
+          "current_key": "AIzaSyA2GHyx3WMtWW2Uaqlpx9Wce9UMx5RZi4U"
         }
       ],
       "services": {

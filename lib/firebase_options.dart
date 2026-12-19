@@ -47,29 +47,28 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyBmL9l5Z5Jz-ZkdQKmNGcsFkQIMMQAKOBg',
-    appId: '1:467939889549:web:8f96f78f4112607e502dc4',
-    messagingSenderId: '467939889549',
-    projectId: 'skyhost-app',
-    authDomain: 'skyhost-app.firebaseapp.com',
-    storageBucket: 'skyhost-app.firebasestorage.app',
-    measurementId: 'G-BRXK7CBXLZ',
+    apiKey: 'AIzaSyB_cgVB76Dw6E0OWxsSYLs2puOfWj8mb-4',
+    appId: '1:727985521178:web:cd937a2c411d76987307a3',
+    messagingSenderId: '727985521178',
+    projectId: 'homestay-manager-53f3d',
+    authDomain: 'homestay-manager-53f3d.firebaseapp.com',
+    storageBucket: 'homestay-manager-53f3d.firebasestorage.app',
+    measurementId: 'G-7VKTL7ELFN',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBCKNZs4Zcg2C8I7qHyihNl2fel-nNNbwI',
-    appId: '1:467939889549:android:4417a6649269f341502dc4',
-    messagingSenderId: '467939889549',
-    projectId: 'skyhost-app',
-    storageBucket: 'skyhost-app.firebasestorage.app',
-  );
-
-  static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyD-7UIjj5G_dRSahf1ucv-AOMbfsjFrnM4',
-    appId: '1:727985521178:ios:a46152f0d8bc660f7307a3',
+    apiKey: 'AIzaSyA2GHyx3WMtWW2Uaqlpx9Wce9UMx5RZi4U',
+    appId: '1:727985521178:android:b59babb34d9916577307a3',
     messagingSenderId: '727985521178',
     projectId: 'homestay-manager-53f3d',
     storageBucket: 'homestay-manager-53f3d.firebasestorage.app',
-    iosBundleId: 'com.example.homestayManager',
+  );
+  static const FirebaseOptions ios = FirebaseOptions(
+    apiKey: 'AIzaSyD-7UIjj5G_dRSahf1ucv-AOMbfsjFrnM4',
+    appId: '1:727985521178:ios:a5d479c0dc9a68357307a3',
+    messagingSenderId: '727985521178',
+    projectId: 'homestay-manager-53f3d',
+    storageBucket: 'homestay-manager-53f3d.firebasestorage.app',
+    iosBundleId: 'com.example.skyhost',
   );
 }

@@ -9,7 +9,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.example.homestayManager</string>
+	<string>com.example.skyhost</string>
 	<key>PROJECT_ID</key>
 	<string>homestay-manager-53f3d</string>
 	<key>STORAGE_BUCKET</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:727985521178:ios:a46152f0d8bc660f7307a3</string>
+	<string>1:727985521178:ios:a5d479c0dc9a68357307a3</string>
 </dict>
 </plist>
