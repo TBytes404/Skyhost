@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../shared/widgets/banner_ad_widget.dart';
+import '../../../core/utils/app_network_image.dart';
 import '../providers/property_provider.dart';
 import 'add_property_screen.dart';
 import 'rooms_screen.dart';
@@ -36,7 +37,19 @@ class PropertiesScreen extends ConsumerWidget {
                     margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     child: ListTile(
                       leading: property.logoUrl != null
-                          ? CircleAvatar(backgroundImage: NetworkImage(property.logoUrl!))
+                          ? CircleAvatar(
+                              child: ClipOval(
+                                child: SizedBox(
+                                  width: 40,
+                                  height: 40,
+                                  child: AppNetworkImage(
+                                    property.logoUrl!,
+                                    errorBuilder: (_) =>
+                                        const Icon(Icons.home),
+                                  ),
+                                ),
+                              ),
+                            )
                           : const CircleAvatar(child: Icon(Icons.home)),
                       title: Text(property.name),
                       subtitle: Text(property.address),

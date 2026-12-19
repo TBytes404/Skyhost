@@ -13,7 +13,7 @@ class AppConfig {
     final data = doc.data() as Map<String, dynamic>? ?? {};
     return AppConfig(
       premiumPrice: data['premiumPrice'] ?? 'N/A',
-      premiumBannerUrl: data['premiumBannerUrl'] ?? '',
+      premiumBannerUrl: (data['premiumBannerUrl'] ?? '').toString().trim(),
     );
   }
 }

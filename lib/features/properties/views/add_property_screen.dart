@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -7,6 +7,7 @@ import '../models/property_model.dart';
 import '../models/room_model.dart';
 import '../providers/property_provider.dart';
 import '../../account/providers/account_provider.dart';
+import '../../../core/utils/app_network_image.dart';
 
 class AddPropertyScreen extends ConsumerStatefulWidget {
   final Property? existingProperty;
@@ -31,7 +32,8 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
   final _stateController = TextEditingController();
   final _zipController = TextEditingController();
 
-  File? _logoFile;
+  Uint8List? _logoBytes;
+  String? _logoContentType;
   bool _isLoading = false;
 
   final List<Map<String, dynamic>> _rooms = [];
@@ -95,12 +97,26 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
     });
   }
 
+  String _mimeTypeFromName(String name) {
+    final lower = name.toLowerCase();
+    if (lower.endsWith('.png')) return 'image/png';
+    if (lower.endsWith('.gif')) return 'image/gif';
+    if (lower.endsWith('.webp')) return 'image/webp';
+    if (lower.endsWith('.heic')) return 'image/heic';
+    return 'image/jpeg';
+  }
+
   Future<void> _pickImage() async {
     final picker = ImagePicker();
     final pickedFile = await picker.pickImage(source: ImageSource.gallery);
-    if (pickedFile != null) {
-      setState(() => _logoFile = File(pickedFile.path));
-    }
+    if (pickedFile == null) return;
+    final bytes = await pickedFile.readAsBytes();
+    if (!mounted) return;
+    setState(() {
+      _logoBytes = bytes;
+      _logoContentType =
+          pickedFile.mimeType ?? _mimeTypeFromName(pickedFile.name);
+    });
   }
 
   Future<void> _saveProperty() async {
@@ -144,11 +160,21 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
       if (widget.existingProperty != null) {
         await ref
             .read(propertyRepositoryProvider)
-            .updatePropertyWithRooms(property, _logoFile, roomsToSave);
+            .updatePropertyWithRooms(
+              property,
+              _logoBytes,
+              _logoContentType,
+              roomsToSave,
+            );
       } else {
         await ref
             .read(propertyRepositoryProvider)
-            .createPropertyWithRooms(property, _logoFile, roomsToSave);
+            .createPropertyWithRooms(
+              property,
+              _logoBytes,
+              _logoContentType,
+              roomsToSave,
+            );
       }
 
       if (mounted) Navigator.pop(context);
@@ -188,16 +214,23 @@ class _AddPropertyScreenState extends ConsumerState<AddPropertyScreen> {
                       child: CircleAvatar(
                         radius: 50,
                         backgroundColor: Colors.grey.shade200,
-                        backgroundImage: _logoFile != null
-                            ? FileImage(_logoFile!)
-                            : widget.existingProperty?.logoUrl != null
-                            ? NetworkImage(widget.existingProperty!.logoUrl!)
-                            : null,
-                        child:
-                            _logoFile == null &&
-                                widget.existingProperty?.logoUrl == null
-                            ? const Icon(Icons.add_a_photo, size: 30)
-                            : null,
+                        child: ClipOval(
+                          child: SizedBox(
+                            width: 100,
+                            height: 100,
+                            child: _logoBytes != null
+                                ? Image.memory(_logoBytes!, fit: BoxFit.cover)
+                                : widget.existingProperty?.logoUrl != null
+                                ? AppNetworkImage(
+                                    widget.existingProperty!.logoUrl!,
+                                    errorBuilder: (_) => const Icon(
+                                      Icons.add_a_photo,
+                                      size: 30,
+                                    ),
+                                  )
+                                : const Icon(Icons.add_a_photo, size: 30),
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 8),

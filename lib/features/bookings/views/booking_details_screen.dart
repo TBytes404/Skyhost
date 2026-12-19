@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -7,7 +7,6 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:whatsapp_share_plus/whatsapp_share_plus.dart';
 
@@ -20,6 +19,7 @@ import '../../properties/models/room_model.dart';
 import '../../shared/widgets/premium_locked_widget.dart';
 import '../../shared/widgets/banner_ad_widget.dart';
 import '../../account/providers/account_provider.dart';
+import '../../../core/utils/app_network_image.dart';
 
 class BookingDetailsScreen extends ConsumerStatefulWidget {
   final Booking booking;
@@ -51,6 +51,15 @@ class _BookingDetailsScreenState extends ConsumerState<BookingDetailsScreen> {
     if (await canLaunchUrl(url)) {
       await launchUrl(url);
     }
+  }
+
+  String _mimeTypeFromName(String name) {
+    final lower = name.toLowerCase();
+    if (lower.endsWith('.png')) return 'image/png';
+    if (lower.endsWith('.gif')) return 'image/gif';
+    if (lower.endsWith('.webp')) return 'image/webp';
+    if (lower.endsWith('.heic')) return 'image/heic';
+    return 'image/jpeg';
   }
 
   Future<void> _checkIn() async {
@@ -90,10 +99,17 @@ class _BookingDetailsScreenState extends ConsumerState<BookingDetailsScreen> {
 
     setState(() => _isCheckingIn = true);
     try {
-      final List<File> files = pickedFiles.map((x) => File(x.path)).toList();
+      final images = await Future.wait(
+        pickedFiles.map(
+          (x) async => (
+            bytes: await x.readAsBytes(),
+            contentType: x.mimeType ?? _mimeTypeFromName(x.name),
+          ),
+        ),
+      );
       await ref
           .read(bookingRepositoryProvider)
-          .checkIn(widget.booking.id, files);
+          .checkIn(widget.booking.id, images);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -214,9 +230,17 @@ class _BookingDetailsScreenState extends ConsumerState<BookingDetailsScreen> {
 
       // 2. Generate PDF
       final pdf = pw.Document();
-      final logo = selectedProperty.logoUrl != null
-          ? await networkImage(selectedProperty.logoUrl!)
-          : null;
+      pw.ImageProvider? logo;
+      final logoUrl = selectedProperty.logoUrl?.trim();
+      if (logoUrl != null && logoUrl.isNotEmpty) {
+        try {
+          logo = await networkImage(logoUrl);
+        } catch (_) {
+          // Logo is optional; continue generating the invoice without it
+          // (e.g. if the storage bucket blocks cross-origin requests on web).
+          logo = null;
+        }
+      }
 
       // Use a font that supports Unicode for the Rupee symbol
       final fontData = await PdfGoogleFonts.notoSansRegular();
@@ -440,23 +464,66 @@ class _BookingDetailsScreenState extends ConsumerState<BookingDetailsScreen> {
         ),
       );
 
-      // 3. Share PDF
-      final output = await getTemporaryDirectory();
-      final file = File("${output.path}/bill_${bill.billNumber}.pdf");
-      await file.writeAsBytes(await pdf.save());
+      // 3. Share PDF from memory (works on mobile, web, and desktop)
+      final pdfBytes = await pdf.save();
+      final fileName = 'bill_${bill.billNumber}.pdf';
       final message =
           'Hello ${widget.booking.customerName}, this is regarding your booking from ${DateFormat('MMM d, yyyy').format(widget.booking.checkInDate)}. Please find the generated invoice below.';
 
-      if (await WhatsAppShare.isInstalled()) {
-        await WhatsAppShare.share(
-          files: [ShareFile.fromPath(file.path)],
-          text: message,
-          phone: widget.booking.phone,
+      if (!mounted) return;
+      final renderBox = context.findRenderObject() as RenderBox?;
+      final sharePositionOrigin = renderBox != null && renderBox.hasSize
+          ? renderBox.localToGlobal(Offset.zero) & renderBox.size
+          : null;
+
+      bool sharedViaWhatsApp = false;
+      try {
+        if (kIsWeb || await WhatsAppShare.isInstalled()) {
+          await WhatsAppShare.share(
+            files: [
+              ShareFile.fromBytes(
+                pdfBytes,
+                name: fileName,
+                mimeType: 'application/pdf',
+              ),
+            ],
+            text: message,
+            phone: widget.booking.phone,
+            sharePositionOrigin: sharePositionOrigin,
+          );
+          sharedViaWhatsApp = true;
+        }
+      } catch (_) {
+        // Fall back to the system/browser share sheet below.
+        sharedViaWhatsApp = false;
+      }
+
+      if (!sharedViaWhatsApp) {
+        final result = await SharePlus.instance.share(
+          ShareParams(
+            files: [
+              XFile.fromData(
+                pdfBytes,
+                name: fileName,
+                mimeType: 'application/pdf',
+              ),
+            ],
+            fileNameOverrides: [fileName],
+            text: message,
+            sharePositionOrigin: sharePositionOrigin,
+          ),
         );
-      } else {
-        await SharePlus.instance.share(
-          ShareParams(files: [XFile(file.path)], text: message),
-        );
+        if (kIsWeb &&
+            mounted &&
+            result.status == ShareResultStatus.unavailable) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Invoice download started. Attach it in WhatsApp to send.',
+              ),
+            ),
+          );
+        }
       }
     } catch (e) {
       if (mounted) {
@@ -691,12 +758,10 @@ class _BookingDetailsScreenState extends ConsumerState<BookingDetailsScreen> {
                         width: 100,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(8),
-                          image: DecorationImage(
-                            image: NetworkImage(
-                              widget.booking.idCardImageUrls[index],
-                            ),
-                            fit: BoxFit.cover,
-                          ),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: AppNetworkImage(
+                          widget.booking.idCardImageUrls[index],
                         ),
                       ),
                     );
@@ -719,7 +784,9 @@ class _BookingDetailsScreenState extends ConsumerState<BookingDetailsScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            InteractiveViewer(child: Image.network(url)),
+            InteractiveViewer(
+              child: AppNetworkImage(url, fit: BoxFit.contain),
+            ),
             TextButton(
               onPressed: () => Navigator.pop(context),
               child: const Text('Close'),

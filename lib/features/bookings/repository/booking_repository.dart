@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -94,11 +94,18 @@ class BookingRepository {
     });
   }
 
-  Future<void> checkIn(String bookingId, List<File> idFiles) async {
+  Future<void> checkIn(
+    String bookingId,
+    List<({Uint8List bytes, String contentType})> idImages,
+  ) async {
     final List<String> imageUrls = [];
-    for (int i = 0; i < idFiles.length; i++) {
+    for (int i = 0; i < idImages.length; i++) {
+      final image = idImages[i];
       final ref = _storage.ref().child('bookings/$bookingId/id_cards/id_$i.jpg');
-      await ref.putFile(idFiles[i]);
+      await ref.putData(
+        image.bytes,
+        SettableMetadata(contentType: image.contentType),
+      );
       imageUrls.add(await ref.getDownloadURL());
     }
     await _firestore.collection('bookings').doc(bookingId).update({

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,6 +8,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'firebase_options.dart';
+import 'core/config/ad_config.dart';
+import 'core/utils/app_network_image.dart';
 import 'features/auth/providers/auth_provider.dart';
 import 'features/auth/views/login_screen.dart';
 import 'features/account/providers/account_provider.dart';
@@ -30,7 +33,9 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  await MobileAds.instance.initialize();
+  if (!kIsWeb && AdConfig.isSupported) {
+    await MobileAds.instance.initialize();
+  }
 
   final sharedPrefs = await SharedPreferences.getInstance();
 
@@ -369,22 +374,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: Container(
                   width: double.infinity,
                   margin: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
+                  clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
-                    image: config.premiumBannerUrl.isNotEmpty
-                        ? DecorationImage(
-                            image: NetworkImage(config.premiumBannerUrl),
-                            fit: BoxFit.cover,
-                            colorFilter: ColorFilter.mode(
-                              Colors.black.withValues(alpha: 0.4),
-                              BlendMode.darken,
-                            ),
-                          )
-                        : null,
                     color: Colors.blue.shade800,
                     boxShadow: [
                       BoxShadow(
@@ -394,33 +386,63 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                     ],
                   ),
-                  child: Row(
+                  child: Stack(
                     children: [
-                      const Icon(Icons.star, color: Colors.amber, size: 24),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                      if (config.premiumBannerUrl.isNotEmpty)
+                        Positioned.fill(
+                          child: AppNetworkImage(config.premiumBannerUrl),
+                        ),
+                      Positioned.fill(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: config.premiumBannerUrl.isNotEmpty
+                                ? Colors.black.withValues(alpha: 0.4)
+                                : Colors.transparent,
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        child: Row(
                           children: [
-                            const Text(
-                              'Upgrade to SkyHost Premium',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
+                            const Icon(
+                              Icons.star,
+                              color: Colors.amber,
+                              size: 24,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Upgrade to SkyHost Premium',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  Text(
+                                    'Unlock all features for just ${config.premiumPrice}',
+                                    style: const TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            Text(
-                              'Unlock all features for just ${config.premiumPrice}',
-                              style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 12,
-                              ),
+                            const Icon(
+                              Icons.chevron_right,
+                              color: Colors.white70,
                             ),
                           ],
                         ),
                       ),
-                      const Icon(Icons.chevron_right, color: Colors.white70),
                     ],
                   ),
                 ),

@@ -22,7 +22,7 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
   }
 
   void _loadAd() {
-    if (!AdConfig.showAds) return;
+    if (!AdConfig.showAds || !AdConfig.isSupported) return;
     
     // Check if account is premium before loading
     final isPremium = ref.read(isPremiumProvider);
@@ -55,7 +55,11 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
   Widget build(BuildContext context) {
     final isPremium = ref.watch(isPremiumProvider);
 
-    if (!AdConfig.showAds || isPremium || !_isLoaded || _bannerAd == null) {
+    if (!AdConfig.showAds ||
+        !AdConfig.isSupported ||
+        isPremium ||
+        !_isLoaded ||
+        _bannerAd == null) {
       return const SizedBox.shrink();
     }
 

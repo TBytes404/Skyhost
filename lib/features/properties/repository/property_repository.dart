@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import '../models/property_model.dart';
@@ -8,11 +8,16 @@ class PropertyRepository {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseStorage _storage = FirebaseStorage.instance;
 
-  Future<String> createPropertyWithRooms(Property property, File? logoFile, List<Room> rooms) async {
+  Future<String> createPropertyWithRooms(
+    Property property,
+    Uint8List? logoBytes,
+    String? logoContentType,
+    List<Room> rooms,
+  ) async {
     DocumentReference docRef = await _firestore.collection('properties').add(property.toMap());
     
-    if (logoFile != null) {
-      String logoUrl = await _uploadLogo(docRef.id, logoFile);
+    if (logoBytes != null) {
+      String logoUrl = await _uploadLogo(docRef.id, logoBytes, logoContentType);
       await docRef.update({'logoUrl': logoUrl});
     }
 
@@ -27,12 +32,17 @@ class PropertyRepository {
     return docRef.id;
   }
 
-  Future<void> updatePropertyWithRooms(Property property, File? logoFile, List<Room> rooms) async {
+  Future<void> updatePropertyWithRooms(
+    Property property,
+    Uint8List? logoBytes,
+    String? logoContentType,
+    List<Room> rooms,
+  ) async {
     final docRef = _firestore.collection('properties').doc(property.id);
     await docRef.update(property.toMap());
 
-    if (logoFile != null) {
-      String logoUrl = await _uploadLogo(docRef.id, logoFile);
+    if (logoBytes != null) {
+      String logoUrl = await _uploadLogo(docRef.id, logoBytes, logoContentType);
       await docRef.update({'logoUrl': logoUrl});
     }
 
@@ -53,9 +63,16 @@ class PropertyRepository {
     await batch.commit();
   }
 
-  Future<String> _uploadLogo(String propertyId, File file) async {
+  Future<String> _uploadLogo(
+    String propertyId,
+    Uint8List bytes,
+    String? contentType,
+  ) async {
     Reference ref = _storage.ref().child('properties/$propertyId/logo.jpg');
-    UploadTask uploadTask = ref.putFile(file);
+    UploadTask uploadTask = ref.putData(
+      bytes,
+      SettableMetadata(contentType: contentType ?? 'image/jpeg'),
+    );
     TaskSnapshot snapshot = await uploadTask;
     return await snapshot.ref.getDownloadURL();
   }

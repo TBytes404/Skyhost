@@ -26,11 +26,13 @@ class Property {
 
   factory Property.fromFirestore(DocumentSnapshot doc) {
     Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+    final rawLogoUrl = data['logoUrl'];
+    final logoUrl = rawLogoUrl is String ? rawLogoUrl.trim() : null;
     return Property(
       id: doc.id,
       name: data['name'] ?? '',
       address: data['address'] ?? '',
-      logoUrl: data['logoUrl'],
+      logoUrl: (logoUrl != null && logoUrl.isNotEmpty) ? logoUrl : null,
       accountId: data['accountId'] ?? '',
     );
   }
